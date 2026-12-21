@@ -1,10 +1,10 @@
 interface Patient {
   patient_id: string;
   name: string;
-  age: number;
+  age: any;
   gender: string;
-  blood_pressure: string;
-  temperature: number;
+  blood_pressure: any;
+  temperature: any;
   visit_date: string;
   diagnosis: string;
   medications: string;

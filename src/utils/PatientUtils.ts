@@ -7,15 +7,40 @@ export default class PatientUtils {
         };
 
         patients.forEach(patient => {
+            if (!PatientUtils.validateData(patient)) {
+                return;
+            }
             let riskScore = 0;
 
             // Check blood pressure
             riskScore += PatientUtils.scoreBloodPressure(patient);
             // Check temperature
+            riskScore += PatientUtils.scoreTemperature(patient);
             // Check age
+            riskScore += PatientUtils.scoreAge(patient);
         });
 
         return triage;
+    }
+
+    static validateData(patient: Patient) {
+        const { blood_pressure, temperature, age } = patient;
+
+        return PatientUtils.validateBloodPressure(blood_pressure) &&
+                PatientUtils.validateTemperature(temperature) &&
+                PatientUtils.validateAge(age);
+    }
+
+    private static validateBloodPressure(blood_pressure: any) {
+        return typeof blood_pressure === 'string' &&  /\d+\/\d+/.test(blood_pressure);
+    }
+
+    private static validateTemperature(temperature: any) {
+        return typeof temperature === 'number';
+    }
+
+    private static validateAge(age: any) {
+        return typeof age === 'number';
     }
 
     // Return risk score for blood pressure

@@ -23,7 +23,61 @@ function createPatient({
   };
 }
 
+function createPatientWithInvalidData(
+  overrides: Partial<Record<keyof Patient, unknown>>,
+): Patient {
+  return { ...createPatient(), ...overrides } as Patient;
+}
+
 describe("PatientUtils", () => {
+  describe("validateData", () => {
+    it("accepts valid patient data", () => {
+      expect(PatientUtils.validateData(createPatient())).toBe(true);
+    });
+
+    it.each([
+      ["missing systolic pressure", "/90"],
+      ["missing diastolic pressure", "150/"],
+      ["non-numeric systolic pressure", "INVALID/90"],
+      ["non-numeric diastolic pressure", "150/NA"],
+      ["null blood pressure", null],
+      ["undefined blood pressure", undefined],
+      ["empty blood pressure", ""],
+    ])("rejects blood pressure with %s", (_description, bloodPressure) => {
+      expect(
+        PatientUtils.validateData(
+          createPatientWithInvalidData({ blood_pressure: bloodPressure }),
+        ),
+      ).toBe(false);
+    });
+
+    it.each([
+      ["non-numeric text", "TEMP_ERROR"],
+      ["invalid text", "invalid"],
+      ["null", null],
+      ["undefined", undefined],
+      ["an empty value", ""],
+    ])("rejects temperature with %s", (_description, temperature) => {
+      expect(
+        PatientUtils.validateData(
+          createPatientWithInvalidData({ temperature }),
+        ),
+      ).toBe(false);
+    });
+
+    it.each([
+      ["null", null],
+      ["undefined", undefined],
+      ["an empty value", ""],
+      ["a non-numeric number word", "fifty-three"],
+      ["an unknown value", "unknown"],
+    ])("rejects age with %s", (_description, age) => {
+      expect(
+        PatientUtils.validateData(createPatientWithInvalidData({ age })),
+      ).toBe(false);
+    });
+  });
+
   describe("scoreBloodPressure", () => {
     it.each([
       ["below the elevated systolic boundary", "119/79", 0],
