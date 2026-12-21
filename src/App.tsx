@@ -1,29 +1,5 @@
 import { useEffect, useState } from "react";
 
-interface Patient {
-  patient_id: string;
-  name: string;
-  age: number;
-  gender: string;
-  blood_pressure: string;
-  temperature: number;
-  visit_date: string;
-  diagnosis: string;
-  medications: string;
-}
-
-interface PatientResponse {
-  data: Patient[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-    hasNext: boolean;
-    hasPrevious: boolean;
-  };
-}
-
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL ?? "https://assessment.ksensetech.com/api"
 ).replace(/\/+$/, "");
