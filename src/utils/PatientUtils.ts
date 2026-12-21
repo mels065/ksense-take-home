@@ -48,4 +48,17 @@ export default class PatientUtils {
 
         return score;
     }
+
+    static scoreAge(patient: Patient): number {
+        const age = patient.age;
+        let score = 0; // Under 40
+
+        if (age > 65) {
+            score = 2;
+        } else if (age >= 40 && age <= 65) {
+            score = 1;
+        }
+
+        return score;
+    }
 }

@@ -4,14 +4,16 @@ import PatientUtils from "./PatientUtils";
 function createPatient({
   bloodPressure = "120/80",
   temperature = 98.6,
+  age = 40,
 }: {
   bloodPressure?: string;
   temperature?: number;
+  age?: number;
 } = {}): Patient {
   return {
     patient_id: "patient-1",
     name: "Test Patient",
-    age: 40,
+    age,
     gender: "Other",
     blood_pressure: bloodPressure,
     temperature,
@@ -67,6 +69,20 @@ describe("PatientUtils", () => {
     ])("scores %s (%s) as %i", (_description, temperature, expectedScore) => {
       expect(
         PatientUtils.scoreTemperature(createPatient({ temperature })),
+      ).toBe(expectedScore);
+    });
+  });
+
+  describe("scoreAge", () => {
+    it.each([
+      ["below 40", 39, 0],
+      ["at the lower boundary of score 1", 40, 1],
+      ["within the score 1 range", 50, 1],
+      ["at the upper boundary of score 1", 65, 1],
+      ["at the lower boundary of score 2", 66, 2],
+    ])("scores %s (%i) as %i", (_description, age, expectedScore) => {
+      expect(
+        PatientUtils.scoreAge(createPatient({ age })),
       ).toBe(expectedScore);
     });
   });
