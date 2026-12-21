@@ -2,16 +2,18 @@ import { describe, expect, it } from "vitest";
 import PatientUtils from "./PatientUtils";
 
 function createPatient({
+  patientId = "DEMO001",
   bloodPressure = "120/80",
   temperature = 98.6,
   age = 40,
 }: {
+  patientId?: string;
   bloodPressure?: string;
   temperature?: number;
   age?: number;
 } = {}): Patient {
   return {
-    patient_id: "patient-1",
+    patient_id: patientId,
     name: "Test Patient",
     age,
     gender: "Other",
@@ -138,6 +140,142 @@ describe("PatientUtils", () => {
       expect(
         PatientUtils.scoreAge(createPatient({ age })),
       ).toBe(expectedScore);
+    });
+  });
+
+  describe("triagePatientsOnRiskFactors", () => {
+    it("adds patients to high_risk_patients at a risk score of 4 or above", () => {
+      const boundaryPatient = createPatient({
+        patientId: "DEMO002",
+        bloodPressure: "130/79",
+        temperature: 99.6,
+        age: 40,
+      });
+      const higherRiskPatient = createPatient({
+        patientId: "DEMO004",
+        bloodPressure: "140/90",
+        temperature: 101,
+        age: 66,
+      });
+
+      expect(
+        PatientUtils.triagePatientsOnRiskFactors([
+          boundaryPatient,
+          higherRiskPatient,
+        ]).high_risk_patients,
+      ).toEqual(["DEMO002", "DEMO004"]);
+    });
+
+    it("does not add a patient below a risk score of 4 to high_risk_patients", () => {
+      const patient = createPatient({
+        patientId: "DEMO003",
+        bloodPressure: "130/79",
+        temperature: 99.5,
+        age: 40,
+      });
+
+      expect(
+        PatientUtils.triagePatientsOnRiskFactors([patient]).high_risk_patients,
+      ).toEqual([]);
+    });
+
+    it("adds patients with a temperature at or above 99.6 to fever_patients", () => {
+      const boundaryPatient = createPatient({
+        patientId: "DEMO031",
+        temperature: 99.6,
+      });
+      const highFeverPatient = createPatient({
+        patientId: "DEMO032",
+        temperature: 102,
+      });
+
+      expect(
+        PatientUtils.triagePatientsOnRiskFactors([
+          boundaryPatient,
+          highFeverPatient,
+        ]).fever_patients,
+      ).toEqual(["DEMO031", "DEMO032"]);
+    });
+
+    it("does not add a patient below 99.6 to fever_patients", () => {
+      const patient = createPatient({
+        patientId: "DEMO033",
+        temperature: 99.5,
+      });
+
+      expect(
+        PatientUtils.triagePatientsOnRiskFactors([patient]).fever_patients,
+      ).toEqual([]);
+    });
+
+    it.each([
+      ["missing blood pressure", { blood_pressure: undefined }],
+      ["invalid blood pressure", { blood_pressure: "INVALID/90" }],
+      ["missing temperature", { temperature: undefined }],
+      ["invalid temperature", { temperature: "invalid" }],
+      ["missing age", { age: undefined }],
+      ["invalid age", { age: "unknown" }],
+    ])("adds a patient with %s to data_quality_issues", (_description, override) => {
+      const patient = createPatientWithInvalidData({
+        patient_id: "DEMO999",
+        ...override,
+      });
+
+      const triage = PatientUtils.triagePatientsOnRiskFactors([patient]);
+
+      expect(triage.data_quality_issues).toEqual(["DEMO999"]);
+      expect(triage.high_risk_patients).not.toContain("DEMO999");
+      expect(triage.fever_patients).not.toContain("DEMO999");
+    });
+
+    it("collects each category independently for a mixed patient list", () => {
+      const firstHighRiskPatient = createPatient({
+        patientId: "DEMO010",
+        bloodPressure: "140/90",
+        temperature: 98.6,
+        age: 40,
+      });
+      const secondHighRiskPatient = createPatient({
+        patientId: "DEMO011",
+        bloodPressure: "130/90",
+        temperature: 101,
+        age: 66,
+      });
+      const firstFeverPatient = createPatient({
+        patientId: "DEMO020",
+        bloodPressure: "120/79",
+        temperature: 99.6,
+        age: 39,
+      });
+      const secondFeverPatient = createPatient({
+        patientId: "DEMO021",
+        bloodPressure: "119/79",
+        temperature: 102,
+        age: 39,
+      });
+      const firstInvalidPatient = createPatientWithInvalidData({
+        patient_id: "DEMO030",
+        age: null,
+      });
+      const secondInvalidPatient = createPatientWithInvalidData({
+        patient_id: "DEMO040",
+        temperature: "invalid",
+      });
+
+      expect(
+        PatientUtils.triagePatientsOnRiskFactors([
+          firstHighRiskPatient,
+          firstFeverPatient,
+          firstInvalidPatient,
+          secondHighRiskPatient,
+          secondFeverPatient,
+          secondInvalidPatient,
+        ]),
+      ).toEqual({
+        high_risk_patients: ["DEMO010", "DEMO011"],
+        fever_patients: ["DEMO020", "DEMO021"],
+        data_quality_issues: ["DEMO030", "DEMO040"],
+      });
     });
   });
 });
