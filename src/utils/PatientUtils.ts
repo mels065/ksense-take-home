@@ -10,7 +10,7 @@ export default class PatientUtils {
             let riskScore = 0;
 
             // Check blood pressure
-
+            riskScore += PatientUtils.scoreBloodPressure(patient);
             // Check temperature
             // Check age
         });
@@ -19,18 +19,32 @@ export default class PatientUtils {
     }
 
     // Return risk score for blood pressure
-    static checkBloodPressure(patient: Patient): number {
+    static scoreBloodPressure(patient: Patient): number {
         const [systolic, diastolic] = patient.blood_pressure.split('/').map(Number);
 
-        let score = 0;
-
-        if (systolic >= 140 || diastolic >= 90) {
+        let score = 0; // Normal
+        
+        if (systolic >= 140 || diastolic >= 90) { // Stage 2
             score = 3;
-        } else if ((systolic >= 130 && systolic <= 139) || (diastolic >= 80 && diastolic <= 89)) {
+        } else if ((systolic >= 130 && systolic <= 139) || (diastolic >= 80 && diastolic <= 89)) { // Stage 1
             score = 2;
-        } else if ((systolic >= 120 && systolic <= 129) && diastolic < 80) {
+        } else if ((systolic >= 120 && systolic <= 129) && diastolic < 80) { // Elevated
             score = 1;
         } 
+
+        return score;
+    }
+
+    static scoreTemperature(patient: Patient): number {
+        const temp = patient.temperature;
+        let score = 0; // Normal
+
+        // High fever
+        if (temp >= 101) { // High Fever
+            score = 2;
+        } else if (temp >= 99.6 && temp <= 100.9) { // Low Fever
+            score = 1;
+        }
 
         return score;
     }

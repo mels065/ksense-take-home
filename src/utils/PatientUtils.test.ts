@@ -1,14 +1,20 @@
 import { describe, expect, it } from "vitest";
 import PatientUtils from "./PatientUtils";
 
-function createPatient(bloodPressure: string): Patient {
+function createPatient({
+  bloodPressure = "120/80",
+  temperature = 98.6,
+}: {
+  bloodPressure?: string;
+  temperature?: number;
+} = {}): Patient {
   return {
     patient_id: "patient-1",
     name: "Test Patient",
     age: 40,
     gender: "Other",
     blood_pressure: bloodPressure,
-    temperature: 98.6,
+    temperature,
     visit_date: "2025-01-01",
     diagnosis: "",
     medications: "",
@@ -16,7 +22,7 @@ function createPatient(bloodPressure: string): Patient {
 }
 
 describe("PatientUtils", () => {
-  describe("checkBloodPressure", () => {
+  describe("scoreBloodPressure", () => {
     it.each([
       ["below the elevated systolic boundary", "119/79", 0],
       ["at the lower elevated systolic boundary", "120/79", 1],
@@ -28,9 +34,9 @@ describe("PatientUtils", () => {
       ["at the upper stage 2 diastolic boundary", "119/89", 2],
       ["at the stage 3 diastolic boundary", "119/90", 3],
     ])("scores %s (%s) as %i", (_description, bloodPressure, expectedScore) => {
-      expect(PatientUtils.checkBloodPressure(createPatient(bloodPressure))).toBe(
-        expectedScore,
-      );
+      expect(
+        PatientUtils.scoreBloodPressure(createPatient({ bloodPressure })),
+      ).toBe(expectedScore);
     });
 
     it.each([
@@ -39,9 +45,29 @@ describe("PatientUtils", () => {
       ["stage 2 systolic with normal diastolic", "140/79", 3],
       ["normal systolic with stage 1 diastolic", "119/89", 2],
     ])("scores %s (%s) as %i", (_description, bloodPressure, expectedScore) => {
-      expect(PatientUtils.checkBloodPressure(createPatient(bloodPressure))).toBe(
-        expectedScore,
-      );
+      expect(
+        PatientUtils.scoreBloodPressure(createPatient({ bloodPressure })),
+      ).toBe(expectedScore);
+    });
+
+    it("uses the default blood pressure", () => {
+      expect(PatientUtils.scoreBloodPressure(createPatient())).toBe(2);
+    });
+  });
+
+  describe("scoreTemperature", () => {
+    it.each([
+      ["below the fever threshold", 99.4, 0],
+      ["at the upper boundary of score 0", 99.5, 0],
+      ["at the lower boundary of score 1", 99.6, 1],
+      ["within the score 1 range", 100.0, 1],
+      ["at the upper boundary of score 1", 100.9, 1],
+      ["at the lower boundary of score 2", 101.0, 2],
+      ["above the score 2 threshold", 101.1, 2],
+    ])("scores %s (%s) as %i", (_description, temperature, expectedScore) => {
+      expect(
+        PatientUtils.scoreTemperature(createPatient({ temperature })),
+      ).toBe(expectedScore);
     });
   });
 });
