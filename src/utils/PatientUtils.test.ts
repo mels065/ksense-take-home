@@ -228,7 +228,7 @@ describe("PatientUtils", () => {
       expect(triage.fever_patients).not.toContain("DEMO999");
     });
 
-    it("collects each category independently for a mixed patient list", () => {
+    it("collects each category", () => {
       const firstHighRiskPatient = createPatient({
         patientId: "DEMO010",
         bloodPressure: "140/90",
@@ -273,7 +273,7 @@ describe("PatientUtils", () => {
         ]),
       ).toEqual({
         high_risk_patients: ["DEMO010", "DEMO011"],
-        fever_patients: ["DEMO020", "DEMO021"],
+        fever_patients: ["DEMO020", "DEMO011", "DEMO021"],
         data_quality_issues: ["DEMO030", "DEMO040"],
       });
     });

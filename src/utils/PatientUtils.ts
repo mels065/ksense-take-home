@@ -7,7 +7,10 @@ export default class PatientUtils {
         };
 
         patients.forEach(patient => {
+            const { patient_id } = patient;
+
             if (!PatientUtils.validateData(patient)) {
+                triage.data_quality_issues.push(patient_id);
                 return;
             }
             let riskScore = 0;
@@ -18,6 +21,14 @@ export default class PatientUtils {
             riskScore += PatientUtils.scoreTemperature(patient);
             // Check age
             riskScore += PatientUtils.scoreAge(patient);
+
+            if (riskScore >= 4) {
+                triage.high_risk_patients.push(patient_id);
+            }
+            
+            if (patient.temperature >= 99.6) {
+                triage.fever_patients.push(patient_id);
+            }
         });
 
         return triage;
