@@ -189,10 +189,64 @@ td:first-child { min-width: 180px; }
 
 .footnote { margin: 17px 0 0; color: #8a98a2; font-size: 10px; }
 
+.export-widget {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  margin-top: 17px;
+}
+
+.export-button {
+  min-width: 116px;
+  padding: 9px 14px;
+  border: 1px solid #087f82;
+  border-radius: 6px;
+  background: #087f82;
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.export-button:not(:disabled):hover {
+  border-color: #076b6e;
+  background: #076b6e;
+}
+
+.export-button:focus-visible {
+  outline: 3px solid #b9dfdc;
+  outline-offset: 2px;
+}
+
+.export-button:disabled {
+  border-color: #b6c9cb;
+  background: #b6c9cb;
+  cursor: wait;
+}
+
+.export-error {
+  margin: 0;
+  color: #9c3d3d;
+  font-size: 12px;
+}
+
 @media (max-width: 700px) {
   .dashboard { width: calc(100% - 32px); padding-top: 22px; }
   .intro { padding-top: 30px; }
   .secure-label { font-size: 0; }
   .secure-label span { width: 8px; height: 8px; }
   h2 { font-size: 22px; }
+
+  .export-widget {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .export-button {
+    width: 100%;
+  }
 }

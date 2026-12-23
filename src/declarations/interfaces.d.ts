@@ -27,3 +27,8 @@ interface RiskTriage {
     fever_patients: string[];
     data_quality_issues: string[];
 }
+
+interface RateLimiter {
+  active: boolean;
+  timer: number | null;
+}

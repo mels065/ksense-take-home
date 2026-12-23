@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import HealthcareAPI from "./services/HealthcareAPI";
+import ExportJsonWidget from "./components/ExportJsonWidget";
 
 function App() {
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -17,10 +18,15 @@ function App() {
       setError(null);
 
       try {
-        const result = await HealthcareAPI.loadPatients(
+        const result = await HealthcareAPI.loadPatients({
           page,
-          controller.signal,
-        );
+          signal: controller.signal,
+        });
+
+        if (!result.data) {
+          throw new Error("Unable to load data");
+        }
+
         setPatients(result.data);
         setPagination(result.pagination);
       } catch (requestError) {
@@ -138,6 +144,8 @@ function App() {
           </>
         )}
       </section>
+
+      <ExportJsonWidget />
 
       <p className="footnote">Patient information is confidential. Handle records according to your organization’s policies.</p>
     </main>
