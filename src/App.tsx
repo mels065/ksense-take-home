@@ -1,9 +1,5 @@
 import { useEffect, useState } from "react";
-
-const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL ?? "https://assessment.ksensetech.com/api"
-).replace(/\/+$/, "");
-const API_KEY = import.meta.env.VITE_API_KEY;
+import HealthcareAPI from "./services/HealthcareAPI";
 
 function App() {
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -17,29 +13,14 @@ function App() {
     const controller = new AbortController();
 
     async function loadPatients() {
-      if (!API_KEY) {
-        setError("API key not configured. Add VITE_API_KEY to your .env.local file.");
-        setLoading(false);
-        return;
-      }
-
       setLoading(true);
       setError(null);
 
       try {
-        const url = new URL(`${API_BASE_URL}/patients`);
-        url.searchParams.set("page", String(page));
-
-        const response = await fetch(url, {
-          headers: { "x-api-key": API_KEY },
-          signal: controller.signal,
-        });
-
-        if (!response.ok) {
-          throw new Error(`Request failed (${response.status} ${response.statusText})`);
-        }
-
-        const result: PatientResponse = await response.json();
+        const result = await HealthcareAPI.loadPatients(
+          page,
+          controller.signal,
+        );
         setPatients(result.data);
         setPagination(result.pagination);
       } catch (requestError) {
