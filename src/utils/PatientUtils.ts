@@ -9,6 +9,10 @@ export default class PatientUtils {
         patients.forEach(patient => {
             const { patient_id } = patient;
 
+            if (patient.temperature >= 99.6) {
+                triage.fever_patients.push(patient_id);
+            }
+
             if (!PatientUtils.validateData(patient)) {
                 triage.data_quality_issues.push(patient_id);
                 return;
@@ -25,10 +29,6 @@ export default class PatientUtils {
             if (riskScore >= 4) {
                 triage.high_risk_patients.push(patient_id);
             }
-            
-            if (patient.temperature >= 99.6) {
-                triage.fever_patients.push(patient_id);
-            }
         });
 
         return triage;
@@ -43,7 +43,7 @@ export default class PatientUtils {
     }
 
     private static validateBloodPressure(blood_pressure: any) {
-        return typeof blood_pressure === 'string' &&  /\d+\/\d+/.test(blood_pressure);
+        return typeof blood_pressure === 'string' &&  /^\d+\/\d+$/.test(blood_pressure);
     }
 
     private static validateTemperature(temperature: any) {
@@ -78,7 +78,7 @@ export default class PatientUtils {
         // High fever
         if (temp >= 101) { // High Fever
             score = 2;
-        } else if (temp >= 99.6 && temp <= 100.9) { // Low Fever
+        } else if (temp >= 99.6 && temp < 101) { // Low Fever
             score = 1;
         }
 

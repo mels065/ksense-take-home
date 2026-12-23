@@ -53,6 +53,15 @@ describe("PatientUtils", () => {
       ).toBe(false);
     });
 
+    it.each(["120/80 mmHg", "120/80/70", "x120/80y"])(
+      "rejects malformed blood pressure %s",
+      (bloodPressure) => {
+        expect(
+          PatientUtils.validateData(createPatient({ bloodPressure })),
+        ).toBe(false);
+      },
+    );
+
     it.each([
       ["non-numeric text", "TEMP_ERROR"],
       ["invalid text", "invalid"],
@@ -126,6 +135,12 @@ describe("PatientUtils", () => {
       expect(
         PatientUtils.scoreTemperature(createPatient({ temperature })),
       ).toBe(expectedScore);
+    });
+
+    it("scores temperatures between 100.9 and 101 as low fever", () => {
+      expect(
+        PatientUtils.scoreTemperature(createPatient({ temperature: 100.95 })),
+      ).toBe(1);
     });
   });
 
@@ -276,6 +291,32 @@ describe("PatientUtils", () => {
         fever_patients: ["DEMO020", "DEMO011", "DEMO021"],
         data_quality_issues: ["DEMO030", "DEMO040"],
       });
+    });
+
+    it("counts a temperature of 100.95 toward the high-risk threshold", () => {
+      const patient = createPatient({
+        patientId: "EDGE001",
+        bloodPressure: "130/79", // 2 points
+        age: 40,                 // 1 point
+        temperature: 100.95,     // expected 1 point
+      });
+
+      expect(
+        PatientUtils.triagePatientsOnRiskFactors([patient]).high_risk_patients,
+      ).toContain("EDGE001");
+    });
+
+    it("reports a valid fever temperature even when another field is invalid", () => {
+      const patient = createPatientWithInvalidData({
+        patient_id: "EDGE002",
+        temperature: 101,
+        age: null,
+      });
+
+      const triage = PatientUtils.triagePatientsOnRiskFactors([patient]);
+
+      expect(triage.data_quality_issues).toContain("EDGE002");
+      expect(triage.fever_patients).toContain("EDGE002");
     });
   });
 });
