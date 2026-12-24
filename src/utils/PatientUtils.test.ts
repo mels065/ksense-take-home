@@ -243,6 +243,62 @@ describe("PatientUtils", () => {
       expect(triage.fever_patients).not.toContain("DEMO999");
     });
 
+    it.each([
+      [
+        "malformed blood pressure",
+        { blood_pressure: "INVALID/90", temperature: 101, age: 66 },
+      ],
+      [
+        "malformed temperature",
+        { blood_pressure: "150/95", temperature: "TEMP_ERROR", age: 41 },
+      ],
+      [
+        "malformed age",
+        { blood_pressure: "150/95", temperature: 101, age: "fifty-three" },
+      ],
+    ])(
+      "scores valid risk factors when %s is present",
+      (_description, overrides) => {
+        const patient = createPatientWithInvalidData({
+          patient_id: "DEMO999",
+          ...overrides,
+        });
+
+        const triage = PatientUtils.triagePatientsOnRiskFactors([patient]);
+
+        expect(triage.data_quality_issues).toContain("DEMO999");
+        expect(triage.high_risk_patients).toContain("DEMO999");
+      },
+    );
+
+    it.each([
+      [
+        "malformed blood pressure",
+        { blood_pressure: "150/", temperature: 101, age: 40 },
+      ],
+      [
+        "malformed temperature",
+        { blood_pressure: "150/95", temperature: "101", age: 39 },
+      ],
+      [
+        "malformed age",
+        { blood_pressure: "150/95", temperature: 98.6, age: "66" },
+      ],
+    ])(
+      "does not award points for %s",
+      (_description, overrides) => {
+        const patient = createPatientWithInvalidData({
+          patient_id: "DEMO998",
+          ...overrides,
+        });
+
+        const triage = PatientUtils.triagePatientsOnRiskFactors([patient]);
+
+        expect(triage.data_quality_issues).toContain("DEMO998");
+        expect(triage.high_risk_patients).not.toContain("DEMO998");
+      },
+    );
+
     it("collects each category", () => {
       const firstHighRiskPatient = createPatient({
         patientId: "DEMO010",

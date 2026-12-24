@@ -15,7 +15,6 @@ export default class PatientUtils {
 
             if (!PatientUtils.validateData(patient)) {
                 triage.data_quality_issues.push(patient_id);
-                return;
             }
             let riskScore = 0;
 
@@ -56,9 +55,16 @@ export default class PatientUtils {
 
     // Return risk score for blood pressure
     static scoreBloodPressure(patient: Patient): number {
+        let score = 0; // Normal or not valid
+
+        // Should be scored 0 if not valid
+        if (!PatientUtils.validateBloodPressure(patient.blood_pressure)) {
+            return score;
+        }
+        
         const [systolic, diastolic] = patient.blood_pressure.split('/').map(Number);
 
-        let score = 0; // Normal
+        
         
         if (systolic >= 140 || diastolic >= 90) { // Stage 2
             score = 3;
@@ -75,6 +81,10 @@ export default class PatientUtils {
         const temp = patient.temperature;
         let score = 0; // Normal
 
+        if (!PatientUtils.validateTemperature(temp)) {
+            return score;
+        }
+
         // High fever
         if (temp >= 101) { // High Fever
             score = 2;
@@ -88,6 +98,10 @@ export default class PatientUtils {
     static scoreAge(patient: Patient): number {
         const age = patient.age;
         let score = 0; // Under 40
+
+        if (!PatientUtils.validateAge(age)) {
+            return score;
+        }
 
         if (age > 65) {
             score = 2;

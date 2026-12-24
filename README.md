@@ -20,7 +20,5 @@
 * I examined the Network tab to determine if all data was received. Setting the limit to 20 and knowing there would be around 50 patients, I knew that there would have to be 3 pages in total that would need to be successfully retrieved.
 * I utilized a button that exported the triaged data into a JSON file and examined the results, knowing that the records returned were likely to be less than the total data (since not all patient records will meet the conditions outlined).
 * Using the dashboard, I navigated several times across pages and also generated JSON files to determine if everything performed consistently.
-
-## Notes
-* It didn't seem to be indicated in the instructions, but I'm assuming that a patient that is both high risk and has a fever should be triaged into both `high_risk_patients` and `fever_patients`.
-* I will use my first submission attempt to test my assumptions and adjust if needed.
+* I noticed that a patient who should be high risk wasn't being sorted into that array, so I added another functionality to the export button to export the data for all the patients that the triage was operated on. My goal was to examine the data myself to see if something stood out and required some additional work.
+  * It seems I misunderstood some detail in the instructions. I initially interpreted it to mean that the patient overall receives a score of 0 if any part of their data is malformed. However, it seems that what was actually meant is that the malformed data point is what receives the score of 0; if any other parts of the data are valid, they should still be counted. Resolving this has resulted in the missing patient showing up in the high risk array.
