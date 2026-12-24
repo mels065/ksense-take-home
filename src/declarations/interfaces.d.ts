@@ -28,7 +28,8 @@ interface RiskTriage {
     data_quality_issues: string[];
 }
 
-interface RateLimiter {
-  active: boolean;
-  timer: number | null;
+interface PatientRequestOptions {
+  page?: number;
+  limit?: number;
+  signal?: AbortSignal;
 }
